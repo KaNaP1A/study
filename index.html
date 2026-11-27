@@ -289,10 +289,10 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
         <button class="nav-main" data-route="review"><span class="nav-icon">◌</span> Повторение <span class="nav-count" id="due-nav">0</span></button>
         <button class="nav-main" data-route="exam"><span class="nav-icon">✦</span> Коллоквиум <span class="shortcut">12 мин</span></button>
         <button class="nav-main" data-route="resources"><span class="nav-icon">↗</span> Видеоматериалы</button>
-        <a class="nav-main" href="./lab1.html" style="text-decoration:none"><span class="nav-icon">▤</span> Лабораторная №1 <span class="shortcut">защита</span></a>
-        <a class="nav-main" href="./lab2.html" style="text-decoration:none"><span class="nav-icon">▤</span> Лабораторная №2 <span class="shortcut">теория</span></a>
-        <a class="nav-main" href="./lab3.html" style="text-decoration:none"><span class="nav-icon">▤</span> Лабораторная №3 <span class="shortcut">shared memory</span></a>
-        <a class="nav-main" href="./lab4.html" style="text-decoration:none"><span class="nav-icon">▤</span> Лабораторная №4 <span class="shortcut">dylib</span></a>
+        <a class="nav-main" href="./lab1.html" style="text-decoration:none"><span class="nav-icon">▤</span> <span style="white-space:nowrap">Лабораторная №1</span></a>
+        <a class="nav-main" href="./lab2.html" style="text-decoration:none"><span class="nav-icon">▤</span> <span style="white-space:nowrap">Лабораторная №2</span></a>
+        <a class="nav-main" href="./lab3.html" style="text-decoration:none"><span class="nav-icon">▤</span> <span style="white-space:nowrap">Лабораторная №3</span></a>
+        <a class="nav-main" href="./lab4.html" style="text-decoration:none"><span class="nav-icon">▤</span> <span style="white-space:nowrap">Лабораторная №4</span></a>
       </nav>
       <div class="sidebar-heading"><span class="label-caps">ЛЕКЦИИ</span><span id="sidebar-count">0/0</span></div>
       <div id="course-nav" class="course-nav"></div>
@@ -1630,7 +1630,7 @@ window.addEventListener('hashchange',renderRoute);
 renderRoute();
 
 // На облачном адресе проверяем обновления без смены URL и без потери прогресса.
-const CURRENT_SITE_VERSION='7.0.0';
+const CURRENT_SITE_VERSION='7.0.1';
 async function checkSiteVersion(){
  if(!/^https?:$/.test(location.protocol)) return;
  try {
