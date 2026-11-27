@@ -114,3 +114,14 @@ pre{margin:16px 0;max-width:100%;overflow-x:auto;padding:17px;border-radius:11px
 .term .term-related a{padding:0;background:transparent;border:0;border-radius:0;font-size:12px;color:#c4baff;line-height:1.55}
 .term .term-link-list{gap:4px 14px}
 @media(max-width:560px){.term summary{padding:11px 12px}.term .term-body{padding:12px 14px 15px}.term .term-reading p{font-size:14px;line-height:1.65}}
+
+/* Theory: definitions belong to the normal article flow, not separate cards. */
+.lesson-body .inline-definition{margin:20px 0 24px;padding:0;background:none;border:0;border-radius:0}
+.lesson-body .inline-definition h3{font-size:17px;line-height:1.4;margin:0 0 8px;color:var(--fg);font-weight:700}
+.lesson-body .inline-definition .term-reading{max-width:78ch}
+.lesson-body .inline-definition .term-reading p{font-size:15px;line-height:1.7;margin:0 0 10px;padding:0;color:#d1dbea;white-space:pre-line}
+.lesson-body .inline-definition .term-reading p:last-child{margin-bottom:0}
+.lesson-body .inline-definition .term-reading p.term-opening{color:#eff3fc}
+.lesson-body .inline-definition .term-code{margin:12px 0 0;white-space:pre;overflow:auto}
+.lesson-body .inline-definition .term-figure{margin:12px 0 0}
+@media(max-width:560px){.lesson-body .inline-definition{margin:17px 0 20px}.lesson-body .inline-definition h3{font-size:16px}.lesson-body .inline-definition .term-reading p{font-size:14px}}
