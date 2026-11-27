@@ -1,5 +1,5 @@
 {
-  "version": "7.0.0",
+  "version": "7.0.1",
   "updated": "2026-11-28",
-  "notes": "Unified UI for Labs 1–4; glossary, exact-set question grading, shuffled answers, source-aligned Lab 2, progress migration and offline assets."
+  "notes": "Simplified sidebar labels and readable glossary prose; removed repeated definitions and section headings, preserved diagrams and study progress."
 }
