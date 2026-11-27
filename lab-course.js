@@ -49,13 +49,13 @@ const termDiagrams={
 };
 function termDiagram(t){const steps=termDiagrams[n]?.[t.term];if(!steps)return "";const arrow=t.term==="Shared memory"||t.term==="Memory mapping"||t.term==="SharedBlock"?"↔":t.term==="partition"?"|":"→";return '<figure class="term-figure"><div class="term-diagram">'+steps.map(([a,b],i)=>'<div class="term-node"><strong>'+esc(a)+'</strong><span>'+esc(b)+'</span></div>'+(i<steps.length-1?'<span class="term-arrow" aria-hidden="true">'+arrow+'</span>':'')).join("")+'</div><figcaption>Упрощённая схема механизма</figcaption></figure>'}
 function termProse(value){return esc(value).replace(/(\b(?:dlopen|dlsym|dlclose|dlerror|shm_open|shm_unlink|mmap|munmap|ftruncate|sem_open|sem_wait|sem_post|sem_close|sem_unlink|pthread_create|pthread_join|pthread_mutex_lock|pthread_mutex_unlock|fork|execve|waitpid|dup2|read|write|close|open|scanf|writeAll|reserveThread|releaseThread)\(\)|\b(?:RTLD_NOW|RTLD_LOCAL|RTLD_LAZY|RTLD_GLOBAL|MAP_SHARED|MAP_PRIVATE|MAP_FAILED|SEM_FAILED|EINTR|O_NONBLOCK|MSG_PART|MSG_LINE|MSG_FINISH|activeThreads|peakThreads|maxThreads|IntegralFunc|PrimeFunc|lib1\.dylib|lib2\.dylib|SharedBlock|SortTask|ThreadContext)\b)/g,"<code>$1</code>")}
-function termDetail(t){
+function termDetail(t,withLinks=true){
  const d=t.deep,c=t.core;
  // A detailed explanation replaces the short definition rather than repeating it.
  const parts=c?[c[0],c[1],c[2]]:d?[d.what||t.definition,d.how,d.here,d.mistake]:[t.definition];
  const unique=[...new Set(parts.filter(Boolean).map(x=>String(x).trim()))];
  let out='<div class="term-reading">'+unique.map((v,i)=>'<p'+(i===0?' class="term-opening"':'')+'>'+termProse(v)+'</p>').join("")+(d?.code&&!c?'<pre class="term-code"><code>'+esc(d.code)+'</code></pre>':"")+'</div>'+termDiagram(t);
- if(t.lessons.length)out+='<div class="term-related"><span>Подробнее в теории:</span> <div class="term-link-list">'+t.lessons.map(id=>'<a href="#lesson/'+esc(id)+'">'+esc(byId[id].title)+' ↗</a>').join("")+'</div></div>';
+ if(withLinks&&t.lessons.length)out+='<div class="term-related"><span>Подробнее в теории:</span> <div class="term-link-list">'+t.lessons.map(id=>'<a href="#lesson/'+esc(id)+'">'+esc(byId[id].title)+' ↗</a>').join("")+'</div></div>';
  return out
 }
 function termCard(t){return '<details class="term"><summary><span class="term-name">'+esc(t.term)+'</span><span class="term-chevron" aria-hidden="true"></span></summary><div class="term-body">'+termDetail(t)+'</div></details>'}
@@ -67,7 +67,52 @@ function compare(picked,correct){return picked.length===correct.length&&[...pick
 function evaluate(items){return {answered:items.filter(i=>i.selected.length>0).length,correct:items.filter(i=>compare(i.selected,i.q.answers)).length,total:items.length}}
 function itemHTML(item,i,checked=false){const q=item.q,multi=q.answers.length>1;let correct=compare(item.selected,q.answers);return '<div class="qitem '+(checked?(correct?"good":"bad"):"")+'" data-q="'+i+'"><div class="subtle">'+(multi?"Несколько правильных ответов · отметь все":"Один правильный ответ")+'</div><h3>'+(i+1)+". "+esc(q.q)+'</h3>'+item.order.map(j=>'<label class="opt"><input type="'+(multi?"checkbox":"radio")+'" name="q'+i+'" data-choice="'+j+'" data-item="'+i+'" '+(item.selected.includes(j)?"checked ":"")+(checked?"disabled":"")+'><span>'+esc(q.options[j])+'</span></label>').join("")+(checked?'<div class="feedback '+(correct?"":"bad")+'"><b>'+(correct?"Верно.":"Неверно.")+'</b><p>Правильно: '+q.answers.map(j=>esc(q.options[j])).join("; ")+'</p><p>'+esc(q.why)+'</p></div>':"")+'</div>'}
 let activeAttempt=null,activeId="";
-function renderLesson(id){const l=byId[id];if(!l){go("theory");return}activeId=id;activeAttempt=attempts[id]||(attempts[id]={items:createAttempt(l.quiz),checked:false});const tnames=new Set(l.terms||[]), related=terms.filter(t=>tnames.has(t.term)||t.lessons.includes(id));const idx=lessons.indexOf(l);host.innerHTML=title(l.title,l.group+" · "+(idx+1)+"/"+lessons.length,l.intro)+(related.length?'<div class="card"><h3>Основные определения урока</h3>'+related.map(termCard).join("")+'<a href="#glossary">Все определения →</a></div>':"")+'<div class="lesson-body">'+l.blocks.map(b=>'<section class="segment"><h2>'+esc(b.h)+'</h2>'+b.body+'</section>').join("")+'</div><section class="quiz" id="quiz"><h2>Проверка понимания</h2><p class="muted">Ответь на все вопросы. Вопрос с несколькими ответами засчитывается только при точном совпадении полного набора. Зачёт — не менее 80%.</p>'+activeAttempt.items.map((it,i)=>itemHTML(it,i,activeAttempt.checked)).join("")+'<div class="buttons"><button class="primary" data-check="1" '+(activeAttempt.checked?"disabled":"")+'>Проверить ответы</button><button class="control" data-retry="1">Ответить заново</button></div><div id="quizResult" class="result" '+(activeAttempt.checked?"":"hidden")+'></div></section><div class="buttons"><a class="control" href="#'+(idx?"lesson/"+lessons[idx-1].id:"theory")+'">← Назад</a><a class="primary" href="#'+(idx+1<lessons.length?"lesson/"+lessons[idx+1].id:"exam")+'">Дальше →</a></div>';if(activeAttempt.checked)showLessonScore()}
+// Definitions are ordinary reading material inside the matching theory subsection.
+// The independent glossary still uses expandable cards for quick lookup.
+function normalizedText(s){return strip(s).toLowerCase().replace(/ё/g,"е").replace(/&nbsp;/g," ").replace(/[^\p{L}\p{N}_]+/gu," ").trim()}
+function termNames(t){
+ const whole=normalizedText(t.term), short=normalizedText(t.term.replace(/\s*\([^)]*\)/g,"").split(" / ")[0]);
+ const aliases={ "Динамическая библиотека":["динамические библиотеки","динамической библиотеки"],"Статическая библиотека":["статические библиотеки","статической библиотеки"],"Контракт":["контракты"],"Семафор":["семафоры","семафора"],"Процесс":["процессы","процесса"],"Поток":["потоки","потока"],"Гонка данных":["гонки данных"],"Указатель на функцию":["указатели на функции"],"Виртуальная память":["виртуальной памяти"],"Файловый дескриптор (FD)":["файловые дескрипторы","файлового дескриптора"],"Pipe (канал)":["pipe","каналы"],"Copy-on-Write (CoW)":["copy on write","cow"]};
+ return [...new Set([whole,short,...(aliases[t.term]||[]).map(normalizedText)].filter(Boolean))]
+}
+function matchScore(t,h,b){
+ const heading=normalizedText(h),body=normalizedText(b), words=x=>x.split(" ");
+ const has=(text,word)=>(" "+text+" ").includes(" "+word+" ");
+ let score=0;
+ for(const a of termNames(t)){
+  const phrase=words(a);
+  if(has(heading,a))score=Math.max(score,100+Math.min(a.length,30));
+  if(has(body,a))score=Math.max(score,40+Math.min(a.length,30)+(has(body.slice(0,400),a)?12:0));
+  if(phrase.length>1&&phrase.every(w=>has(heading,w)))score=Math.max(score,90);
+ }
+ return score
+}
+function inlineDefinition(t){
+ return '<div class="inline-definition"><h3>'+esc(t.term)+'</h3>'+termDetail(t,false)+'</div>'
+}
+function theoryContent(l,related){
+ // Retain the original text, illustrations and examples, and place definitions at
+ // the most relevant existing heading instead of making a separate accordion.
+ const chunks=[];
+ for(const [bi,b] of l.blocks.entries()){
+  const body=b.body;
+  const headings=[...body.matchAll(/<h([23])\b[^>]*>[\s\S]*?<\/h\1>/gi)];
+  const units=[];
+  let pos=0,heading="";
+  for(const m of headings){units.push({h:heading,body:body.slice(pos,m.index),defs:[]});heading=m[0];pos=m.index+m[0].length}
+  units.push({h:heading,body:body.slice(pos),defs:[]});
+  chunks.push({b,bi,units})
+ }
+ const candidates=chunks.flatMap(({b,units})=>units.map(u=>({u,h:u.h||b.h,body:u.body})));
+ for(const t of related){
+  if(!candidates.length)continue;
+  let best=candidates[0],score=-1;
+  for(const c of candidates){const x=matchScore(t,c.h,c.body);if(x>score){score=x;best=c}}
+  best.u.defs.push(t)
+ }
+ return chunks.map(({b,units})=>'<section class="segment"><h2>'+esc(b.h)+'</h2>'+units.map(u=>u.h+u.defs.map(inlineDefinition).join("")+u.body).join("")+'</section>').join("")
+}
+function renderLesson(id){const l=byId[id];if(!l){go("theory");return}activeId=id;activeAttempt=attempts[id]||(attempts[id]={items:createAttempt(l.quiz),checked:false});const tnames=new Set(l.terms||[]), related=terms.filter(t=>tnames.has(t.term)||t.lessons.includes(id));const idx=lessons.indexOf(l);host.innerHTML=title(l.title,l.group+" · "+(idx+1)+"/"+lessons.length,l.intro)+'<div class="lesson-body">'+theoryContent(l,related)+'</div><section class="quiz" id="quiz"><h2>Проверка понимания</h2><p class="muted">Ответь на все вопросы. Вопрос с несколькими ответами засчитывается только при точном совпадении полного набора. Зачёт — не менее 80%.</p>'+activeAttempt.items.map((it,i)=>itemHTML(it,i,activeAttempt.checked)).join("")+'<div class="buttons"><button class="primary" data-check="1" '+(activeAttempt.checked?"disabled":"")+'>Проверить ответы</button><button class="control" data-retry="1">Ответить заново</button></div><div id="quizResult" class="result" '+(activeAttempt.checked?"":"hidden")+'></div></section><div class="buttons"><a class="control" href="#'+(idx?"lesson/"+lessons[idx-1].id:"theory")+'">← Назад</a><a class="primary" href="#'+(idx+1<lessons.length?"lesson/"+lessons[idx+1].id:"exam")+'">Дальше →</a></div>';if(activeAttempt.checked)showLessonScore()}
 function showLessonScore(){let s=evaluate(activeAttempt.items);const box=document.getElementById("quizResult");box.hidden=false;const pass=s.correct>=Math.ceil(s.total*.8)&&s.answered===s.total;box.innerHTML='<b>'+(pass?"Урок зачтён":"Пока не зачтён")+'</b>: '+s.correct+' из '+s.total+' ('+Math.round(100*s.correct/s.total)+'%). '+(pass?"Можно перейти дальше.":"Повтори ошибки и попробуй снова.");}
 function renderRoadmap(){host.innerHTML=title("Алгоритм программы","ЛР №"+n,"Последовательность действий от запуска до завершения.")+'<div class="step-list">'+raw.roadmap.map((s,i)=>'<div class="step"><div class="step-index">'+(i+1)+'</div><div><h3>'+esc(s.title)+'</h3><p>'+esc(s.detail)+'</p>'+(s.check?'<div class="checkline"><b>Проверка:</b> '+esc(s.check)+'</div>':"")+'</div></div>').join("")+'</div><div class="buttons"><a class="primary" href="#sim">Интерактивные схемы →</a><a class="control" href="https://github.com/KaNaP1A/OSY_LR/tree/main/Lab_'+n+'" target="_blank" rel="noopener">Исходники ↗</a></div>'}
 const simTitles=raw.simTitles||(n===3?{handshake:"Два семафора: запрос–ответ",mapping:"shm_open → mmap",fork:"Повторное отображение",failure:"Аварийное завершение",fragments:"Фрагментация"}:{implicit:"Неявная загрузка",explicit:"Явная загрузка",input:"Цикл scanf",error:"Ошибки загрузки",sieve:"Решето Эратосфена"});
