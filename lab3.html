@@ -53,10 +53,10 @@ pre{margin:16px 0;max-width:100%;overflow-x:auto;padding:17px;border-radius:11px
       <a href="./lab1.html">Лабораторная №1 <small>IPC · pipe</small></a>
       <a href="./lab2.html">Лабораторная №2 <small>pthread</small></a>
       <a href="#home" data-menu>Обзор лабораторной №3</a>
-      <a href="#roadmap" data-menu>План реализации <small>на C</small></a>
+      <a href="#roadmap" data-menu>Алгоритм программы <small>на C</small></a>
       <a href="#glossary" data-menu>Подробный словарь <small id="termCount"></small></a>
-      <a href="#sim" data-menu>Интерактивные схемы <small>4</small></a>
-      <a href="#flash" data-menu>Карточки для защиты <small>30</small></a>
+      <a href="#sim" data-menu>Интерактивные схемы <small>5</small></a>
+      <a href="#flash" data-menu>Карточки для защиты <small>32</small></a>
       <a href="#exam" data-menu>Тренировочный экзамен</a>
     </div>
     <div class="side-caption">Уроки</div>
@@ -64,7 +64,7 @@ pre{margin:16px 0;max-width:100%;overflow-x:auto;padding:17px;border-radius:11px
     <div class="sidebar-progress">
       <div id="progressCaption">Изучено 0 из 0 уроков</div>
       <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-      <p class="subtle">Урок засчитывается только при правильных ответах на все вопросы. Прогресс сохраняется в браузере.</p>
+      <p class="subtle">Урок засчитывается, если даны все ответы и набрано не менее 80%. Прогресс сохраняется в браузере.</p>
     </div>
   </aside>
   <div class="main">
@@ -75,13 +75,13 @@ pre{margin:16px 0;max-width:100%;overflow-x:auto;padding:17px;border-radius:11px
     <main class="content" id="view" aria-live="polite"></main>
   </div>
 </div>
-<script src="./lab3-data.js"></script>
+<script src="./lab3-data.js?v=2"></script>
 <script>
 (function(){
 "use strict";
 const D=window.OSY_LAB3, view=document.getElementById("view"), nav=document.getElementById("lessonNav");
 if(!D){view.innerHTML='<div class="banner warn">Не удалось загрузить данные уроков. Проверьте соединение и обновите страницу.</div>';return}
-const key="osy_study_lab3_progress_v1";
+const key="osy_study_lab3_progress_v2";
 let state={done:{},marks:{},examHistory:[]};
 try{const saved=JSON.parse(localStorage.getItem(key)||"null");if(saved&&typeof saved==="object"){state={done:saved.done||{},marks:saved.marks||{},examHistory:saved.examHistory||[]}}}catch(e){}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}}
@@ -99,22 +99,22 @@ function renderHome(){
  const sections=[];let group="";
  D.lessons.forEach((l,i)=>{if(l.group!==group){if(sections.length)sections.push('</div>');group=l.group;sections.push('<h2 class="section-label">'+esc(group)+'</h2><div class="card-grid">')}
  sections.push('<a class="click-card" href="#lesson/'+l.id+'"><div class="num">'+String(i+1).padStart(2,"0")+' / '+(state.done[l.id]?'Пройден':'Урок')+'</div><h3>'+esc(l.title)+'</h3><p>'+esc(l.intro)+'</p></a>')});sections.push('</div>');
- view.innerHTML='<div class="hero"><p class="eyebrow">Лабораторная работа №3 · Вариант №2</p><h1>Общая память и семафоры</h1><p>Полный учебный раздел по C на macOS: устройство виртуальной памяти, POSIX shm_open и mmap, fork/execve, именованные семафоры, проект двустороннего обмена, разбор двух программ, тесты и ответы для защиты.</p><div class="buttons"><a class="primary" href="#lesson/l1">Начать с требований</a><a class="control" href="#roadmap">Посмотреть этапы разработки</a><a class="control" href="#sim">Открыть схемы</a></div></div>'
- +stats()+'<div class="banner warn"><b>Текущее состояние кода:</b> работают создание общей памяти и чтение фиксированной строки 5 10 -3 из client. Семафоры, двусторонний обмен и вычисление суммы пока не реализованы. Уроки про них описывают <b>проект следующего этапа</b>.</div>'
- +'<h2 class="section-label">Как использовать курс</h2><div class="card-grid"><a class="click-card" href="#glossary"><div class="num">ТЕОРИЯ</div><h3>Словарь без сокращённых определений</h3><p>76 терминов. Основные — с контекстом и применением в нашем коде.</p></a><a class="click-card" href="#flash"><div class="num">ЗАЩИТА</div><h3>Устные карточки с отметками</h3><p>Открой ответ, отметь «Знаю» или «Повторить». Ошибки сохраняются.</p></a><a class="click-card" href="#sim"><div class="num">ПРАКТИКА</div><h3>Пошаговые интерактивные схемы</h3><p>Общая память, fork/execve, запрос–ответ и аварийное завершение.</p></a><a class="click-card" href="#exam"><div class="num">ПРОВЕРКА</div><h3>Тренировочный экзамен</h3><p>15 вопросов из уроков с проверкой и развёрнутыми пояснениями.</p></a></div>'
- +sections.join("")+'<div class="footer-sources"><b>Основа:</b> методичка «Лабораторные работы №3», уточнение преподавателя, проверенный прототип server.c/client.c. Дополнительные источники интерфейсов POSIX: <a href="https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man2/shm_open.2.html" target="_blank" rel="noopener">Apple: shm_open</a><a href="https://man.freebsd.org/cgi/man.cgi?query=sem_open&sektion=2&manpath=macOS+26.7" target="_blank" rel="noopener">macOS: sem_open</a></div>';
+ view.innerHTML='<div class="hero"><p class="eyebrow">Лабораторная работа №3 · Вариант №2</p><h1>Общая память и семафоры</h1><p>Разбор готовой сокращённой программы на C: виртуальная память, POSIX shm_open и mmap, именованные семафоры, подтверждение готовности, обмен по фрагментам, освобождение ресурсов и вопросы для защиты. Материал ЛР №1 повторно не изучаем.</p><div class="buttons"><a class="primary" href="#lesson/l1">Начать с требований</a><a class="control" href="#roadmap">Посмотреть алгоритм программы</a><a class="control" href="#sim">Открыть схемы</a></div></div>'
+ +stats()+'<div class="banner"><b>Актуальная версия:</b> готовые server.c, client.c и shared.h. Два именованных семафора, SharedBlock, MSG_PART, MSG_LINE и MSG_FINISH. Рассматриваем только новые механизмы третьей лабораторной.</div>'
+ +'<h2 class="section-label">Как использовать курс</h2><div class="card-grid"><a class="click-card" href="#glossary"><div class="num">ТЕОРИЯ</div><h3>Словарь без сокращённых определений</h3><p>61 термин. Основные — с контекстом и применением в нашем коде.</p></a><a class="click-card" href="#flash"><div class="num">ЗАЩИТА</div><h3>Устные карточки с отметками</h3><p>Открой ответ, отметь «Знаю» или «Повторить». Ошибки сохраняются.</p></a><a class="click-card" href="#sim"><div class="num">ПРАКТИКА</div><h3>Пошаговые интерактивные схемы</h3><p>Общая память, повторное отображение после execve, запрос–ответ, фрагментация и аварийное ожидание.</p></a><a class="click-card" href="#exam"><div class="num">ПРОВЕРКА</div><h3>Тренировочный экзамен</h3><p>15 вопросов из уроков с проверкой и развёрнутыми пояснениями.</p></a></div>'
+ +sections.join("")+'<div class="footer-sources"><b>Основа:</b> методичка «Лабораторные работы №3», уточнение преподавателя, актуальные исходники server.c/client.c/shared.h из отчёта. Дополнительные источники интерфейсов POSIX: <a href="https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man2/shm_open.2.html" target="_blank" rel="noopener">Apple: shm_open</a><a href="https://man.freebsd.org/cgi/man.cgi?query=sem_open&sektion=2&manpath=macOS+26.7" target="_blank" rel="noopener">macOS: sem_open</a></div>';
 }
 function renderLesson(id){const l=D.lessons.find(x=>x.id===id);if(!l){anchor("home");return}const idx=D.lessons.indexOf(l);const total=D.lessons.length;
-let parts=title(l.title,l.group+" · Урок "+(idx+1)+" из "+total,l.intro)+'<div class="banner">'+(state.done[l.id]?'<b>Урок зачтён.</b> Все вопросы были пройдены правильно.':'<b>Урок не зачтён.</b> Прочитай разбор и ответь правильно на каждый вопрос. Ошибочные ответы можно исправлять.')+'</div>';
+let parts=title(l.title,l.group+" · Урок "+(idx+1)+" из "+total,l.intro)+'<div class="banner">'+(state.done[l.id]?'<b>Урок зачтён.</b> Тест пройден с результатом не ниже 80%.':'<b>Урок не зачтён.</b> Прочитай разбор, ответь на все вопросы и набери не менее 80%. Ошибки можно исправлять.')+'</div>';
 parts+='<div class="lesson-body">'+l.blocks.map(b=>'<section class="segment"><h2>'+esc(b.h)+'</h2>'+b.body+'</section>').join("")+'</div>';
-parts+='<section class="quiz" id="quiz"><h2>Проверка понимания</h2><p class="muted">Урок считается завершённым только при <b>100% правильных ответов</b>. Проверить можно повторно после исправления.</p>';
+parts+='<section class="quiz" id="quiz"><h2>Проверка понимания</h2><p class="muted">Для зачёта ответь на все вопросы и набери <b>не менее 80%</b>. Ошибки можно исправить и пройти тест повторно.</p>';
 parts+=l.quiz.map((q,i)=>'<div class="qitem" data-q="'+i+'"><h3>'+(i+1)+'. '+esc(q.q)+'</h3>'+q.options.map((o,j)=>'<label class="opt"><input type="radio" name="q'+i+'" value="'+j+'"><span>'+esc(o)+'</span></label>').join("")+'<div class="feedback" hidden></div></div>').join("");
 parts+='<div class="buttons"><button class="primary" id="checkQuiz" data-id="'+l.id+'">Проверить ответы</button><button class="control" id="clearQuiz">Ответить заново</button></div><div id="quizResult" class="result" hidden></div></section>';
-parts+='<div class="buttons" style="justify-content:space-between"><a class="control" href="#'+(idx===0?"home":"lesson/"+D.lessons[idx-1].id)+'">← '+(idx===0?"К обзору":"Предыдущий урок")+'</a><a class="primary" href="#'+(idx===total-1?"roadmap":"lesson/"+D.lessons[idx+1].id)+'">'+(idx===total-1?"План разработки":"Следующий урок")+' →</a></div>';
+parts+='<div class="buttons" style="justify-content:space-between"><a class="control" href="#'+(idx===0?"home":"lesson/"+D.lessons[idx-1].id)+'">← '+(idx===0?"К обзору":"Предыдущий урок")+'</a><a class="primary" href="#'+(idx===total-1?"roadmap":"lesson/"+D.lessons[idx+1].id)+'">'+(idx===total-1?"Алгоритм программы":"Следующий урок")+' →</a></div>';
 view.innerHTML=parts;}
 function quizCheck(id){const l=D.lessons.find(x=>x.id===id);if(!l)return;let right=0,filled=0;
 l.quiz.forEach((q,i)=>{const el=view.querySelector('.qitem[data-q="'+i+'"]');const sel=el.querySelector("input:checked");const feedback=el.querySelector(".feedback");el.classList.remove("good","bad");if(!sel){feedback.hidden=false;feedback.className="feedback bad";feedback.textContent="Ответ не выбран. Выбери вариант и проверь снова.";return}filled++;const ok=Number(sel.value)===q.answer;if(ok)right++;el.classList.add(ok?"good":"bad");feedback.hidden=false;feedback.className="feedback"+(ok?"":" bad");feedback.textContent=(ok?"Верно. ":"Неверно. Правильный ответ: "+q.options[q.answer]+". ")+q.why;});
-const res=document.getElementById("quizResult");res.hidden=false;if(filled===l.quiz.length && right===l.quiz.length){state.done[id]=true;save();progress();res.innerHTML='<b>Урок зачтён: '+right+' из '+l.quiz.length+'.</b> Переходи к следующему.';}else{res.innerHTML='<b>Пока не зачтён: '+right+' из '+l.quiz.length+'.</b> Исправь ошибки и проверь повторно.';}}
+const res=document.getElementById("quizResult");res.hidden=false;if(filled===l.quiz.length && right/l.quiz.length>=0.8){state.done[id]=true;save();progress();res.innerHTML='<b>Урок зачтён: '+right+' из '+l.quiz.length+'.</b> Переходи к следующему.';}else{res.innerHTML='<b>Пока не зачтён: '+right+' из '+l.quiz.length+'.</b> Исправь ошибки и проверь повторно.';}}
 function renderGlossary(){let core=new Set(["Процесс","Виртуальное адресное пространство","Виртуальная память","IPC","Shared memory","Memory mapping","shm_open()","ftruncate()","mmap()","MAP_SHARED","fork()","execve()","Семафор","sem_open()","sem_wait()","sem_post()","Мьютекс","Race condition","Deadlock"]);
 view.innerHTML=title("Подробный словарь","Термины для защиты","Каждое определение раскрывает смысл механизма. Основные термины выделены слева; поиск работает по названию и тексту определения.")
 +'<input class="gloss-search" type="search" id="glossSearch" placeholder="Искать: shared memory, TLB, семафор, waitpid…" aria-label="Поиск термина"><p class="subtle" id="glossCount"></p><div id="glossList">'
@@ -122,21 +122,21 @@ view.innerHTML=title("Подробный словарь","Термины для 
 document.getElementById("glossCount").textContent="Найдено: "+D.glossary.length+" из "+D.glossary.length;
 document.getElementById("glossSearch").addEventListener("input",function(){const value=this.value.toLowerCase().trim();let n=0;document.querySelectorAll(".term").forEach(t=>{const yes=t.dataset.term.includes(value);t.hidden=!yes;if(yes)n++});document.getElementById("glossCount").textContent="Найдено: "+n+" из "+D.glossary.length;});
 }
-function renderRoadmap(){view.innerHTML=title("План дальнейшей разработки","Чистый C · macOS","Каждый шаг — отдельный проверяемый этап. План описывает будущую реализацию, а не выдаёт её за уже готовый проект.")
-+'<div class="banner good"><b>Уже реализовано и проверено:</b> отдельные server и client; уникальное имя shm на основе PID; shm_open → ftruncate → mmap; fork → execve; чтение фиксированной строки в client; ожидание и освобождение отображения/имени.</div>'
-+'<div class="step-list">'+D.roadmap.map((s,i)=>'<div class="step"><div class="step-index">'+(i+1)+'</div><div><h3>'+esc(s.title)+'</h3><p>'+esc(s.detail)+'</p><div class="checkline"><strong>Критерий готовности:</strong> '+esc(s.check)+'</div><span class="pill pending" style="margin-top:11px">Следующий этап</span></div></div>').join("")+'</div>'
-+'<div class="banner warn"><b>Особое внимание:</b> сбой клиента, когда server уже заблокирован на response_sem; длинные строки относительно input[4096]; EINTR в sem_wait/waitpid; проверка полных и частичных записей. Эти ситуации не решаются только двумя sem_post.</div>'
-+'<div class="buttons"><a class="primary" href="#lesson/l12">Изучить протокол семафоров</a><a class="control" href="#sim">Проверить на схемах</a></div>';}
+function renderRoadmap(){view.innerHTML=title("Алгоритм готовой программы","Чистый C · macOS","Последовательность действий актуальной версии: создание ресурсов, готовность клиента, обмен, завершение и проверка.")
++'<div class="banner good"><b>Текущая реализация:</b> два отдельных процесса, именованная shared memory и два именованных семафора, обмен фрагментами, суммирование и запись в файл.</div>'
++'<div class="step-list">'+D.roadmap.map((s,i)=>'<div class="step"><div class="step-index">'+(i+1)+'</div><div><h3>'+esc(s.title)+'</h3><p>'+esc(s.detail)+'</p><div class="checkline"><strong>Критерий готовности:</strong> '+esc(s.check)+'</div></div></div>').join("")+'</div>'
++'<div class="banner warn"><b>Ограничение:</b> при внезапном завершении клиента до уведомления сервер может остаться заблокированным на res. Тайм-аут и мониторинг не реализованы.</div>'
++'<div class="buttons"><a class="primary" href="#lesson/l14">Изучить протокол семафоров</a><a class="control" href="#sim">Проверить на схемах</a></div>';}
 let simName="handshake",simIndex=0;
-const simTitles={handshake:"Запрос → ответ: два семафора",mapping:"shm_open → ftruncate → mmap",fork:"fork → execve → client",failure:"Клиент аварийно завершился"};
-function renderSim(){const arr=D.sim[simName],s=arr[simIndex];let withSem=simName==="handshake"||simName==="failure";
+const simTitles={handshake:"Запрос → ответ: два семафора",mapping:"shm_open → ftruncate → mmap",fork:"Повторное отображение после execve",failure:"Клиент аварийно завершился",fragments:"Длинная строка: PART → LINE"};
+function renderSim(){const arr=D.sim[simName],s=arr[simIndex];let withSem=simName==="handshake"||simName==="failure"||simName==="fragments";
 view.innerHTML=title("Интерактивные схемы","Механизмы ЛР №3","Схемы показывают последовательность событий. Величины счётчиков в модели демонстрационные; на конкретном компьютере точный момент пробуждения определяется планировщиком ОС.")
 +'<div class="sim-tabs">'+Object.keys(D.sim).map(k=>'<button class="control'+(simName===k?" selected":"")+'" data-sim="'+k+'">'+esc(simTitles[k])+'</button>').join("")+'</div>'
 +'<div class="card"><div class="statebar"><b>Шаг '+(simIndex+1)+' / '+arr.length+': '+esc(s.t)+'</b><span>'+esc(simTitles[simName])+'</span></div><div class="sim-grid" style="margin-top:15px"><div class="sim-node'+(["server","both"].includes(s.active)?" active":"")+'"><h3>Server · родитель</h3><p>'+esc(s.server)+'</p></div><div class="sim-node'+(["client","both"].includes(s.active)?" active":"")+'"><h3>Client · ребёнок</h3><p>'+esc(s.client)+'</p></div></div>'
 +'<div class="shared-area"><div class="subtle">Shared Memory / состояние объекта</div><div class="value">'+esc(s.input)+'</div><div class="small muted">Ответ / отображения: '+esc(s.output)+'</div></div>'
 +(withSem?'<div class="sem-row"><div class="sem">request_sem<b>'+s.req+'</b></div><div class="sem">response_sem<b>'+s.res+'</b></div></div>':"")
 +'<div class="banner"><b>Почему так:</b> '+esc(s.why)+'</div><div class="buttons"><button class="control" data-sim-step="-1" '+(simIndex===0?"disabled":"")+'>← Назад</button><button class="primary" data-sim-step="1" '+(simIndex===arr.length-1?"disabled":"")+'>Дальше →</button><button class="control" data-sim-reset="1">Сначала</button></div></div>'
-+'<div class="banner warn">Схема показывает принцип работы. Изображённые операции с семафорами и двусторонним обменом будут реализованы в коде на следующих этапах; текущая версия server/client их ещё не содержит.</div>';}
++'<div class="banner">Схема основана на текущем протоколе. Показанные значения счётчиков относятся к условной последовательности событий; фактическое планирование может отличаться.</div>';}
 let flashFilter="all",flashIdx=0,flashRevealed=false;
 function filteredCards(){return D.flashcards.map((c,i)=>({c,i})).filter(x=>flashFilter!=="mistakes"||state.marks[x.i]===0)}
 function renderFlash(){const arr=filteredCards();if(flashIdx>=arr.length)flashIdx=Math.max(0,arr.length-1);
@@ -153,7 +153,7 @@ h+='<p class="subtle">Оценки карточек хранятся в localSto
 view.innerHTML=h;}
 let exam=null;
 function renderExam(){if(!exam){view.innerHTML=title("Тренировочный экзамен","Проверка перед защитой","15 вопросов случайным образом выбираются из курса. Варианты можно менять до проверки. После завершения показываются объяснения всех ответов.")
-+'<div class="card"><h2>Проверка понимания ЛР №3</h2><p>Вопросы затрагивают виртуальную память, POSIX shared memory, fork/execve, семафоры, протокол и обработку ошибок. Проверяй не только правильный вариант, но и обоснование.</p><div class="buttons"><button class="primary" data-exam-start="1">Начать экзамен · 15 вопросов</button></div></div>';return}
++'<div class="card"><h2>Проверка понимания ЛР №3</h2><p>Вопросы затрагивают виртуальную память, POSIX shared memory, mmap, семафоры, протокол и обработку ошибок. Проверяй не только правильный вариант, но и обоснование.</p><div class="buttons"><button class="primary" data-exam-start="1">Начать экзамен · 15 вопросов</button></div></div>';return}
 if(exam.finished){let correct=exam.items.filter((it,i)=>exam.answers[i]===it.answer).length;view.innerHTML=title("Результат экзамена","Самопроверка",correct+" из "+exam.items.length+" правильных ответов. Ниже приведены ошибки и пояснения к каждому вопросу.")
 +'<div class="statrow"><div class="stat"><strong>'+correct+'</strong><span>правильно</span></div><div class="stat"><strong>'+exam.items.length+'</strong><span>вопросов</span></div><div class="stat"><strong>'+Math.round(100*correct/exam.items.length)+'%</strong><span>точность</span></div><div class="stat"><strong>'+exam.items.filter((it,i)=>exam.answers[i]!==it.answer).length+'</strong><span>ошибок</span></div></div>'
 +exam.items.map((it,i)=>'<div class="exam-result '+(exam.answers[i]===it.answer?"good":"bad")+'"><b>'+(i+1)+'. '+esc(it.q)+'</b><p>Твой ответ: '+(exam.answers[i]===undefined?"не выбран":esc(it.options[exam.answers[i]]))+'</p><p><b>Правильно:</b> '+esc(it.options[it.answer])+'</p><p>'+esc(it.why)+'</p></div>').join("")
@@ -165,7 +165,7 @@ view.innerHTML=title("Тренировочный экзамен","Вопрос "
 +'<div class="buttons"><button class="control" data-exam-move="-1" '+(i===0?"disabled":"")+'>← Назад</button><button class="primary" data-exam-move="1" '+(exam.answers[i]===undefined?"disabled":"")+'>'+(i===exam.items.length-1?"Завершить и проверить":"Следующий вопрос →")+'</button></div></div>';
 }
 function startExam(){const pool=D.lessons.flatMap(l=>l.quiz.map(q=>Object.assign({lesson:l.title},q)));for(let i=pool.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}exam={items:pool.slice(0,15),answers:{},idx:0,finished:false};renderExam()}
-function render(){const r=fromHash(),names={home:"Обзор",roadmap:"План разработки",glossary:"Словарь",sim:"Схемы",flash:"Карточки",exam:"Экзамен",lesson:"Урок"};document.getElementById("breadcrumb").textContent="ЛР №3 / "+(names[r.page]||"Обзор");
+function render(){const r=fromHash(),names={home:"Обзор",roadmap:"Алгоритм программы",glossary:"Словарь",sim:"Схемы",flash:"Карточки",exam:"Экзамен",lesson:"Урок"};document.getElementById("breadcrumb").textContent="ЛР №3 / "+(names[r.page]||"Обзор");
 document.querySelectorAll('.side-links a[href^="#"],.lesson-link').forEach(a=>a.classList.toggle("active",a.getAttribute("href")===(r.page==="lesson"?"#lesson/"+r.id:"#"+r.page)));
 if(r.page==="lesson")renderLesson(r.id);else if(r.page==="glossary")renderGlossary();else if(r.page==="roadmap")renderRoadmap();else if(r.page==="sim")renderSim();else if(r.page==="flash")renderFlash();else if(r.page==="exam")renderExam();else renderHome();closeSidebar();window.scrollTo(0,0)}
 document.addEventListener("click",function(e){const t=e.target.closest("button");if(!t)return;
