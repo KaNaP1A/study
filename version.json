@@ -1,5 +1,5 @@
 {
-  "version": "7.0.1",
+  "version": "7.0.2",
   "updated": "2026-11-28",
-  "notes": "Simplified sidebar labels and readable glossary prose; removed repeated definitions and section headings, preserved diagrams and study progress."
+  "notes": "All four labs: fully expanded definitions embedded directly in relevant theory subsections; independent searchable glossary retained."
 }
