@@ -1,5 +1,5 @@
 {
-  "version": "6.4.0",
+  "version": "7.0.0",
   "updated": "2026-11-28",
-  "notes": "Lab 4: 19 lessons, 51 terms, 57 questions, 32 flashcards, 5 interactive diagrams, current C source walkthrough and test results."
+  "notes": "Unified UI for Labs 1–4; glossary, exact-set question grading, shuffled answers, source-aligned Lab 2, progress migration and offline assets."
 }
