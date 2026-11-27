@@ -1,6 +1,6 @@
-const CACHE = "osy-study-singlefile-v6.2.0";
+const CACHE = "osy-study-singlefile-v6.3.0";
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(["./", "./index.html", "./lab1.html", "./lab2.html", "./lab3.html", "./lab3-data.js"]))
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(["./", "./index.html", "./lab1.html", "./lab2.html", "./lab3.html", "./lab3-data.js", "./lab3-data.js?v=2"]))
     .then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", event => {
